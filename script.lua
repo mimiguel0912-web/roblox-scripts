@@ -1,39 +1,41 @@
--- Serviços básicos do Roblox
+-- Carrega a Biblioteca de Interface (Kavo Library)
+local Kavo = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+-- Cria a janela principal do Menu
+local Window = Kavo.CreateLib("Grow a Garden - Moon Farm", "DarkTheme")
+
+-- Cria as abas principais no Menu
+local TabFarm = Window:NewTab("Auto Farm")
+local TabCreditos = Window:NewTab("Créditos")
+
+-- Seções dentro das abas
+local SectionFarm = TabFarm:NewSection("Sementes Raras (Eventos)")
+local SectionCreditos = TabCreditos:NewSection("Criado por:")
+
+-- Variável de controle do Farm
+_G.AutoMoonFarm = false
+
+-- Código do nosso Auto-Farm (O mesmo de antes, otimizado)
 local Workspace = game:GetService("Workspace")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
--- Liga/Desliga o Farm (Mude para false se quiser parar)
-_G.AutoMoonFarm = true
-
--- Função principal de busca e coleta
 function farmEventSeeds()
     while _G.AutoMoonFarm do
-        task.wait(0.1) -- Loop rápido para coletar antes dos outros
-        
-        -- Varre o Workspace procurando as sementes raras das luas
+        task.wait(0.1)
         for _, objeto in pairs(Workspace:GetChildren()) do
-            
-            -- Filtra apenas pelos nomes das sementes de evento
             if objeto.Name:find("Gold") or objeto.Name:find("Mega") or objeto.Name:find("Rainbow") then
-                
-                -- Verifica se o seu personagem está vivo e carregado
                 local character = LocalPlayer.Character
                 if character and character:FindFirstChild("HumanoidRootPart") then
-                    
-                    -- 1. TELEPORTE: Vai direto para a semente
+                    -- Teleporte
                     local posicaoSemente = objeto:IsA("Model") and objeto:GetModelCFrame() or objeto.CFrame
                     character.HumanoidRootPart.CFrame = posicaoSemente
-                    task.wait(0.1) -- Pequena pausa para o servidor registrar sua posição
+                    task.wait(0.1)
                     
-                    -- 2. COLETA AUTOMÁTICA (Simula o clique no botão "E" do Mobile)
-                    -- Procura pelo ProximityPrompt (gatilho de interação do Roblox Mobile)
+                    -- Coleta
                     local prompt = objeto:FindFirstChildOfClass("ProximityPrompt") or objeto:FindFirstChild("ProximityPrompt", true)
-                    
                     if prompt then
-                        -- Dispara o botão instantaneamente por código
                         prompt:InputHoldBegin()
-                        task.wait(prompt.HoldDuration) -- Respeita o tempo de segurar do botão (se houver)
+                        task.wait(prompt.HoldDuration)
                         prompt:InputHoldEnd()
                     end
                 end
@@ -42,5 +44,19 @@ function farmEventSeeds()
     end
 end
 
--- Roda o script em segundo plano para não travar o seu jogo
-task.spawn(farmEventSeeds)
+-- ==========================================
+-- CONFIGURAÇÃO DOS BOTÕES DO MENU (INTERFACE)
+-- ==========================================
+
+-- Botão de Ligar/Desligar (Toggle)
+SectionFarm:NewToggle("Auto Farm Moons", "Teleporta e coleta sementes Golden, Mega e Rainbow", function(state)
+    _G.AutoMoonFarm = state
+    if state then
+        -- Se ligou o botão, inicia o loop do farm
+        task.spawn(farmEventSeeds)
+    end
+end)
+
+-- Aba de Créditos (Dono do Script)
+SectionCreditos:NewLabel("Script por: mimiguel0912-web")
+SectionCreditos:NewLabel("Injetor utilizado: Delta Executor")
